@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terminal Baseplate</title>
+  <style>
+    /* Estilo minimalista estilo console */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #121212;
+      color: #e0e0e0;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 16px;
+      padding: 20px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Área onde os textos (prints) aparecem */
+    #tela {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 15px;
+    }
+
+    .linha-print {
+      color: #e0e0e0;
+      white-space: pre-wrap; /* Mantém quebras de linha */
+    }
+
+    .linha-usuario {
+      color: #4ade80; /* Verde para destacar o que você digitou */
+    }
+
+    /* Barra inferior onde você digita (input) */
+    #area-input {
+      display: flex;
+      align-items: center;
+      border-top: 1px solid #333;
+      padding-top: 12px;
+      gap: 10px;
+    }
+
+    #prompt-simbolo {
+      color: #4ade80;
+      font-weight: bold;
+    }
+
+    #caixa-texto {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 16px;
+    }
+
+    #caixa-texto:disabled {
+      opacity: 0.4;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Onde o output aparece -->
+  <div id="tela"></div>
+
+  <!-- Onde você digita o input -->
+  <div id="area-input">
+    <span id="prompt-simbolo">></span>
+    <input type="text" id="caixa-texto" placeholder="Aguardando..." autocomplete="off" disabled>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. MOTOR DO TERMINAL (NÃO PRECISA MEXER)
+    // ==========================================
+    const tela = document.getElementById('tela');
+    const caixaTexto = document.getElementById('caixa-texto');
+
+    // Equivalente ao print()
+    function print(texto) {
+      const p = document.createElement('div');
+      p.className = 'linha-print';
+      p.textContent = texto;
+      tela.appendChild(p);
+      tela.scrollTop = tela.scrollHeight; // Rola para baixo automaticamente
+    }
+
+    // Equivalente ao input() - pausa o código até você apertar Enter
+    function input(pergunta = "") {
+      if (pergunta) print(pergunta);
+
+      caixaTexto.disabled = false;
+      caixaTexto.placeholder = "Digite aqui e aperte Enter...";
+      caixaTexto.focus();
+
+      return new Promise((resolve) => {
+        function aoApertarEnter(evento) {
+          if (evento.key === 'Enter') {
+            const valorDigitado = caixaTexto.value;
+            
+            // Mostra na tela o que foi digitado
+            const p = document.createElement('div');
+            p.className = 'linha-usuario';
+            p.textContent = `> ${valorDigitado}`;
+            tela.appendChild(p);
+
+            // Limpa e trava o input até o próximo input() ser chamado
+            caixaTexto.value = '';
+            caixaTexto.disabled = true;
+            caixaTexto.placeholder = "Aguardando...";
+            caixaTexto.removeEventListener('keydown', aoApertarEnter);
+
+            resolve(valorDigitado); // Devolve o texto para a sua variável
+          }
+        }
+        caixaTexto.addEventListener('keydown', aoApertarEnter);
+      });
+    }
+
+    // ==========================================
+    // 2. SEU CÓDIGO AQUI (MODIFIQUE À VONTADE)
+    // ==========================================
+    async function main() {
+      print("Sistema iniciado.");
+      print("-------------------------");
+
+      // Lembre-se de sempre usar 'await' antes do input()
+      let resposta = await input("Digite qualquer coisa:");
+
+      if (resposta.toLowerCase() === "placeholder") {
+        print("Você digitou placeholder! Acesso liberado.");
+      } else {
+        print("paca bla bla bola (você digitou: " + resposta + ")");
+      }
+
+      print("-------------------------");
+      let continuar = await input("Quer testar de novo? (s/n)");
+
+      if (continuar.toLowerCase() === "s") {
+        tela.innerHTML = ""; // Limpa a tela
+        main(); // Reinicia o programa
+      } else {
+        print("Programa encerrado.");
+      }
+    }
+
+    // Inicia o script
+    main();
+  </script>
+
+</body>
+</html>
