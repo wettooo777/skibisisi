@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Terminal da Relação</title>
+  <title>Desenvolvido por Weto, seu amor ♥</title>
   <style>
     * {
       box-sizing: border-box;
@@ -35,7 +35,7 @@
       position: relative;
     }
 
-    #camada-coracoes {
+    #camada-efeitos {
       position: fixed;
       inset: 0;
       pointer-events: none;
@@ -43,15 +43,15 @@
       z-index: 20;
     }
 
-    .coracao {
+    .item-caindo {
       position: absolute;
       top: -40px;
       user-select: none;
       will-change: transform, opacity;
-      animation: cairCoracao var(--duracao, 2.6s) linear forwards;
+      animation: cairItem var(--duracao, 2.6s) linear forwards;
     }
 
-    @keyframes cairCoracao {
+    @keyframes cairItem {
       0% {
         transform: translate3d(0, -20px, 0) rotate(0deg) scale(var(--escala, 1));
         opacity: 0;
@@ -89,7 +89,7 @@
       color: #78e6a4;
       font-size: 12px;
       font-weight: 700;
-      letter-spacing: .12em;
+      letter-spacing: .08em;
       text-transform: uppercase;
     }
 
@@ -207,7 +207,7 @@
       }
 
       .marca {
-        font-size: 11px;
+        font-size: 10.5px;
       }
     }
 
@@ -226,10 +226,10 @@
 
 <body>
 
-  <div id="camada-coracoes" aria-hidden="true"></div>
+  <div id="camada-efeitos" aria-hidden="true"></div>
 
   <header id="cabecalho">
-    <div class="marca"><span class="indicador"></span> Terminal da relação</div>
+    <div class="marca"><span class="indicador"></span> Desenvolvido por Weto, seu amor ♥</div>
     <div id="status-vocabulario">carregando...</div>
   </header>
 
@@ -246,8 +246,12 @@
     const tela = document.getElementById("tela");
     const caixaTexto = document.getElementById("caixa-texto");
     const btnEnviar = document.getElementById("btn-enviar");
-    const camadaCoracoes = document.getElementById("camada-coracoes");
+    const camadaEfeitos = document.getElementById("camada-efeitos");
     const statusVocabulario = document.getElementById("status-vocabulario");
+
+    const EMOJIS_AMOR = ["❤️", "💖", "💘", "💕", "💗", "💓", "✨"];
+    const EMOJIS_RAIVA_NEGACAO = ["❌", "🚫", "👎", "💢", "😠", "😡", "🙄"];
+    const EMOJIS_DUVIDA = ["❓", "❔", "🤔", "😕", "🤷", "⁉️"];
 
     const SEMENTES = {
       muitoBoas: [
@@ -433,23 +437,22 @@
       return lista[Math.floor(Math.random() * lista.length)];
     }
 
-    function soltarCoracoes(quantidade = 18) {
-      const emojis = ["❤️", "💖", "💘", "💕", "💗", "💓", "✨"];
+    function soltarChuva(emojis, quantidade = 16) {
       const largura = window.innerWidth || document.documentElement.clientWidth;
       for (let i = 0; i < quantidade; i++) {
-        const coracao = document.createElement("span");
-        coracao.className = "coracao";
-        coracao.textContent = escolherAleatorio(emojis);
+        const item = document.createElement("span");
+        item.className = "item-caindo";
+        item.textContent = escolherAleatorio(emojis);
         const duracao = (1.8 + Math.random() * 1.9).toFixed(2) + "s";
         const atraso = (Math.random() * 0.45).toFixed(2) + "s";
-        coracao.style.left = `${Math.random() * Math.max(0, largura - 32)}px`;
-        coracao.style.setProperty("--duracao", duracao);
-        coracao.style.animationDelay = atraso;
-        coracao.style.setProperty("--escala", (0.8 + Math.random() * 0.9).toFixed(2));
-        coracao.style.setProperty("--desvioX", `${Math.round((Math.random() - 0.5) * 140)}px`);
-        coracao.style.setProperty("--giro", `${Math.round((Math.random() - 0.5) * 540)}deg`);
-        camadaCoracoes.appendChild(coracao);
-        window.setTimeout(() => coracao.remove(), (parseFloat(duracao) + parseFloat(atraso) + 0.2) * 1000);
+        item.style.left = `${Math.random() * Math.max(0, largura - 32)}px`;
+        item.style.setProperty("--duracao", duracao);
+        item.style.animationDelay = atraso;
+        item.style.setProperty("--escala", (0.8 + Math.random() * 0.9).toFixed(2));
+        item.style.setProperty("--desvioX", `${Math.round((Math.random() - 0.5) * 140)}px`);
+        item.style.setProperty("--giro", `${Math.round((Math.random() - 0.5) * 540)}deg`);
+        camadaEfeitos.appendChild(item);
+        window.setTimeout(() => item.remove(), (parseFloat(duracao) + parseFloat(atraso) + 0.2) * 1000);
       }
     }
 
@@ -587,7 +590,8 @@
         nome: "MUITO BOA",
         pontosBase: 3,
         classe: "linha-acerto",
-        coracoes: 28,
+        emojis: EMOJIS_AMOR,
+        qtdEmojis: 28,
         respostas: [
           "Essa foi de qm sabe valorizar oq tem.",
           "Olha a confianca! O terminal quase ficou sem palavras.",
@@ -600,7 +604,8 @@
         nome: "BOA",
         pontosBase: 1,
         classe: "linha-acerto",
-        coracoes: 14,
+        emojis: EMOJIS_AMOR,
+        qtdEmojis: 14,
         respostas: [
           "Boa escolha. Tem carinho nessa resposta.",
           "O relatorio aprovou, tamo indo bem.",
@@ -613,7 +618,8 @@
         nome: "NEUTRA",
         pontosBase: 0,
         classe: "linha-neutra",
-        coracoes: 0,
+        emojis: EMOJIS_DUVIDA,
+        qtdEmojis: 12,
         respostas: [
           "Resposta equilibrada. Nem chuva nem sol forte.",
           "Registrei como 'em analise'. Ainda da pra melhorar.",
@@ -626,7 +632,8 @@
         nome: "ABAIXO DA MÉDIA",
         pontosBase: -1,
         classe: "linha-bronca",
-        coracoes: 0,
+        emojis: EMOJIS_RAIVA_NEGACAO,
+        qtdEmojis: 16,
         respostas: [
           "Eita... veio meio atravessada. Tem explicacao?",
           "O terminal puxou um alerta pequeno aqui.",
@@ -639,7 +646,8 @@
         nome: "MUITO RUIM",
         pontosBase: -3,
         classe: "linha-bronca",
-        coracoes: 0,
+        emojis: EMOJIS_RAIVA_NEGACAO,
+        qtdEmojis: 28,
         respostas: [
           "Alerta vermelho no terminal. Espero q seja so zoeira.",
           "Essa foi pesada. Pede uma troca sincera.",
@@ -651,7 +659,7 @@
     };
 
     async function main() {
-      print("TERMINAL: PACA AZEDA", "linha-acerto");
+      print("DESENVOLVIDO POR WETO, SEU AMOR ♥", "linha-acerto");
       print("Acentos e pontuacao n sao obrigatorios. Mais palavras = +pts nas boas, -pts nas ruins.", "linha-sistema");
       print("------------------------------------------------------------", "linha-sistema");
       print("Oq vc acha da nossa relacao?");
@@ -670,6 +678,7 @@
         if (!nivel) {
           print("CATEGORIA: FORA DO VOCABULARIO", "linha-neutra");
           print("Essa ainda n ta no banco; tenta outra palavra ou frase.", "linha-sistema");
+          soltarChuva(EMOJIS_DUVIDA, 12);
         } else {
           const config = CONFIG[nivel];
           let ganho = config.pontosBase;
@@ -679,18 +688,20 @@
             pontos += ganho;
             print(`CATEGORIA: ${config.nome} (${qtdPalavras} palavra(s), +${qtdPalavras} pts extra)`, config.classe);
             print(`${escolherAleatorio(config.respostas)} (+${ganho} pts)`, config.classe);
-            soltarCoracoes(Math.min(60, config.coracoes + (qtdPalavras - 1) * 4));
+            soltarChuva(config.emojis, Math.min(60, config.qtdEmojis + (qtdPalavras - 1) * 4));
           } else if (nivel === "ruins" || nivel === "muitoRuins") {
             const penalidadePalavras = nivel === "muitoRuins" ? qtdPalavras * 2 : qtdPalavras;
             ganho -= penalidadePalavras;
             pontos += ganho;
             print(`CATEGORIA: ${config.nome} (${qtdPalavras} palavra(s), -${penalidadePalavras} pts extra)`, config.classe);
             print(`${escolherAleatorio(config.respostas)} (${ganho} pts)`, config.classe);
+            soltarChuva(config.emojis, Math.min(60, config.qtdEmojis + (qtdPalavras - 1) * 4));
           } else {
             pontos += ganho;
             const sinal = ganho > 0 ? `+${ganho}` : `${ganho}`;
             print(`CATEGORIA: ${config.nome} (${qtdPalavras} palavra(s))`, config.classe);
             print(`${escolherAleatorio(config.respostas)} (${sinal} pts)`, config.classe);
+            soltarChuva(config.emojis, config.qtdEmojis);
           }
         }
 
