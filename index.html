@@ -1015,7 +1015,7 @@
         ]
       },
       ruins: {
-        nome: "ABAIXO DA MÉDIA", pontos: 0, classe: "linha-bronca", coracoes: 0, respostas: [
+        nome: "ABAIXO DA MÉDIA", pontos: -1, classe: "linha-bronca", coracoes: 0, respostas: [
           "Eita... essa avaliação veio meio atravessada. Tem explicação?",
           "O terminal identificou um pequeno alerta no relatório.",
           "Essa resposta merece contexto antes de virar conclusão.",
@@ -1024,7 +1024,7 @@
         ]
       },
       muitoRuins: {
-        nome: "MUITO RUIM", pontos: 0, classe: "linha-bronca", coracoes: 0, respostas: [
+        nome: "MUITO RUIM", pontos: -3, classe: "linha-bronca", coracoes: 0, respostas: [
           "Alerta vermelho no terminal. Espero que isso tenha sido só provocação.",
           "Essa foi pesada. O relatório recomenda uma conversa sincera.",
           "O sistema pediu confirmação, mas vou acreditar que você está brincando.",
@@ -1036,7 +1036,6 @@
 
     async function main() {
       print("TERMINAL: PACA AZEDA", "linha-acerto");
-      print("Banco carregado: 10.000 termos e expressões únicas.", "linha-sistema");
       print("Acentos e pontuação n são obrigatórios. Pode responder com uma palavra ou frase.", "linha-sistema");
       print("------------------------------------------------------------", "linha-sistema");
       print("O que você acha da nossa relação?");
@@ -1050,7 +1049,7 @@
         analisadas++;
         if (!nivel) {
           print("CATEGORIA: FORA DO VOCABULÁRIO", "linha-neutra");
-          print("Essa expressão ainda não está no banco. Gostei da criatividade; tente outra palavra ou uma frase com um adjetivo.", "linha-sistema");
+          print("Essa expressão ainda n está no 'banco'. ; tente outra palavra ou uma frase com um adjetivo.", "linha-sistema");
         } else {
           const config = CONFIG[nivel];
           pontos += config.pontos;
