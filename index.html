@@ -652,7 +652,7 @@
 
     async function main() {
       print("TERMINAL: PACA AZEDA", "linha-acerto");
-      print("Acentos e pontuacao n sao obrigatorios. Mais palavras = +pts nas boas/muito boas.", "linha-sistema");
+      print("Acentos e pontuacao n sao obrigatorios. Mais palavras = +pts nas boas, -pts nas ruins.", "linha-sistema");
       print("------------------------------------------------------------", "linha-sistema");
       print("Oq vc acha da nossa relacao?");
       print("Pode mandar a real... la ele");
@@ -674,14 +674,18 @@
           const config = CONFIG[nivel];
           let ganho = config.pontosBase;
 
-          // Bônus por quantidade de palavras apenas nas categorias positivas
           if (nivel === "muitoBoas" || nivel === "boas") {
-            const bonusPalavras = qtdPalavras;
-            ganho += bonusPalavras;
+            ganho += qtdPalavras;
             pontos += ganho;
-            print(`CATEGORIA: ${config.nome} (${qtdPalavras} palavra(s), +${bonusPalavras} pts extra)`, config.classe);
+            print(`CATEGORIA: ${config.nome} (${qtdPalavras} palavra(s), +${qtdPalavras} pts extra)`, config.classe);
             print(`${escolherAleatorio(config.respostas)} (+${ganho} pts)`, config.classe);
             soltarCoracoes(Math.min(60, config.coracoes + (qtdPalavras - 1) * 4));
+          } else if (nivel === "ruins" || nivel === "muitoRuins") {
+            const penalidadePalavras = nivel === "muitoRuins" ? qtdPalavras * 2 : qtdPalavras;
+            ganho -= penalidadePalavras;
+            pontos += ganho;
+            print(`CATEGORIA: ${config.nome} (${qtdPalavras} palavra(s), -${penalidadePalavras} pts extra)`, config.classe);
+            print(`${escolherAleatorio(config.respostas)} (${ganho} pts)`, config.classe);
           } else {
             pontos += ganho;
             const sinal = ganho > 0 ? `+${ganho}` : `${ganho}`;
