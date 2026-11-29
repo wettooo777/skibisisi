@@ -1,304 +1,262 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Terminal Baseplate</title>
-    <style>
-        /* Estilo minimalista estilo console */
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terminal</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        body {
-            background-color: #121212;
-            color: #e0e0e0;
-            font-family: 'Consolas', 'Courier New', monospace;
-            font-size: 16px;
-            padding: 20px;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
+    body {
+      background-color: #121212;
+      color: #e0e0e0;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 16px;
+      padding: 20px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
 
-        /* Área onde os textos (prints) aparecem */
-        #tela {
-            flex: 1;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            padding-bottom: 15px;
-        }
+    #tela {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 15px;
+    }
 
-        .linha-print {
-            color: #e0e0e0;
-            white-space: pre-wrap;
-            /* Mantém quebras de linha */
-        }
+    .linha-print {
+      color: #e0e0e0;
+      white-space: pre-wrap;
+    }
 
-        .linha-usuario {
-            color: #4ade80;
-            /* Verde para destacar o que você digitou */
-        }
+    .linha-usuario {
+      color: #4ade80;
+    }
 
-        /* Barra inferior onde você digita (input) */
-        #area-input {
-            display: flex;
-            align-items: center;
-            border-top: 1px solid #333;
-            padding-top: 12px;
-            gap: 10px;
-        }
+    #area-input {
+      display: flex;
+      align-items: center;
+      border-top: 1px solid #333;
+      padding-top: 12px;
+      gap: 10px;
+    }
 
-        #prompt-simbolo {
-            color: #4ade80;
-            font-weight: bold;
-        }
+    #prompt-simbolo {
+      color: #4ade80;
+      font-weight: bold;
+    }
 
-        #caixa-texto {
-            flex: 1;
-            background: transparent;
-            border: none;
-            outline: none;
-            color: #ffffff;
-            font-family: inherit;
-            font-size: 16px;
-        }
+    #caixa-texto {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 16px;
+    }
 
-        #caixa-texto:disabled {
-            opacity: 0.4;
-        }
-    </style>
+    #caixa-texto:disabled {
+      opacity: 0.4;
+    }
+  </style>
 </head>
-
 <body>
 
-    <!-- Onde o output aparece -->
-    <div id="tela"></div>
+  <div id="tela"></div>
 
-    <!-- Onde você digita o input -->
-    <div id="area-input">
-        <span id="prompt-simbolo">></span>
-        <input type="text" id="caixa-texto" placeholder="Aguardando..." autocomplete="off" disabled>
-    </div>
+  <div id="area-input">
+    <span id="prompt-simbolo">></span>
+    <input type="text" id="caixa-texto" placeholder="Aguardando..." autocomplete="off" disabled>
+  </div>
 
-    <script>
-        // ==========================================
-        // 1. MOTOR DO TERMINAL (NÃO PRECISA MEXER)
-        // ==========================================
-        const tela = document.getElementById('tela');
-        const caixaTexto = document.getElementById('caixa-texto');
+  <script>
+    const tela = document.getElementById('tela');
+    const caixaTexto = document.getElementById('caixa-texto');
 
-        // Equivalente ao print()
-        function print(texto) {
+    function print(texto) {
+      const p = document.createElement('div');
+      p.className = 'linha-print';
+      p.textContent = texto;
+      tela.appendChild(p);
+      tela.scrollTop = tela.scrollHeight;
+    }
+
+    function input(pergunta = "") {
+      if (pergunta) print(pergunta);
+
+      caixaTexto.disabled = false;
+      caixaTexto.placeholder = "Digite aqui e aperte Enter...";
+      caixaTexto.focus();
+
+      return new Promise((resolve) => {
+        function aoApertarEnter(evento) {
+          if (evento.key === 'Enter') {
+            const valorDigitado = caixaTexto.value;
+
             const p = document.createElement('div');
-            p.className = 'linha-print';
-            p.textContent = texto;
+            p.className = 'linha-usuario';
+            p.textContent = `> ${valorDigitado}`;
             tela.appendChild(p);
-            tela.scrollTop = tela.scrollHeight; // Rola para baixo automaticamente
+
+            caixaTexto.value = '';
+            caixaTexto.disabled = true;
+            caixaTexto.placeholder = "Aguardando...";
+            caixaTexto.removeEventListener('keydown', aoApertarEnter);
+
+            resolve(valorDigitado);
+          }
+        }
+        caixaTexto.addEventListener('keydown', aoApertarEnter);
+      });
+    }
+
+    async function main() {
+      print("o que você acha da nossa relação?");
+      print("-------------------------");
+
+      const palavrasPositivas = [
+        "linda", "maravilhosa", "incrivel", "delicia", "encantadora", "promissora",
+        "perfeita", "unica", "surreal", "intensa", "verdadeira", "inesquecivel",
+        "magica", "extraordinaria", "gostosa", "foda", "absurda", "impecavel",
+        "sensacional", "apaixonante",
+
+        "ardente", "avassaladora", "explosiva", "visceral", "profunda", "eletrizante",
+        "magnetica", "viciante", "irresistivel", "envolvente", "febril", "quente",
+        "incandescente", "vulcanica", "frenetica", "arrebatadora", "embriagante",
+        "hipnotica", "sedutora", "provocante", "excitante", "vibrante", "pulsante",
+        "extasiante", "delirante", "insana", "louca", "selvagem", "indomavel",
+        "feroz", "voraz", "devoradora", "obsessiva", "consumidora", "total",
+
+        "espetacular", "fantastica", "fenomenal", "divina", "celestial", "sublime",
+        "esplendida", "magnifica", "grandiosa", "majestosa", "gloriosa", "radiante",
+        "brilhante", "deslumbrante", "fascinante", "cativante", "admiravel",
+        "formidavel", "prodigiosa", "monumental", "epica", "lendaria", "historica",
+        "memoravel", "incomparavel", "inigualavel", "insuperavel", "irrepreensivel",
+        "primorosa", "excelente", "excepcional", "notavel", "extra", "suprema",
+        "soberana", "transcendental", "transcendente", "celeste", "angelical",
+
+        "amorosa", "carinhosa", "afetuosa", "doce", "meiga", "terna", "gentil",
+        "acolhedora", "aconchegante", "calorosa", "sincera", "pura", "genuina",
+        "autentica", "leal", "fiel", "cumplice", "companheira", "parceira",
+        "unida", "conectada", "sintonizada", "alinhada", "harmonica", "equilibrada",
+        "fluida", "leve", "suave", "serena", "tranquila", "pacifica", "segura",
+        "protetora", "cuidadosa", "atenciosa", "dedicada", "devota", "entregue",
+        "aberta", "transparente", "honesta", "franca", "intima", "proxima",
+
+        "eterna", "infinita", "duradoura", "solida", "firme", "forte", "inabalavel",
+        "indestrutivel", "resistente", "estavel", "consistente", "madura", "evoluida",
+        "crescente", "prospera", "abundante", "rica", "valiosa", "preciosa", "rara",
+        "especial", "sagrada", "abencoada", "iluminada", "sortuda", "afortunada",
+        "vitoriosa", "triunfante", "inspiradora", "motivadora", "transformadora",
+        "libertadora", "curativa", "revigorante", "energizante", "estimulante",
+        "enriquecedora", "construtiva", "positiva", "luminosa", "solar",
+
+        "top", "braba", "insana", "monstra", "sinistra", "animal", "show",
+        "demais", "massa", "daora", "incrivelmente boa", "perfeicao", "obra de arte",
+        "tudo", "meu tudo", "sonho", "um sonho", "paraiso", "meu par", "alma gemea",
+        "destino", "encontro", "sintonia", "quimica", "conexao", "cumplicidade",
+        "tesao", "prazerosa", "saborosa", "suculenta", "doce demais", "gostosa demais",
+        "foda demais", "sensacional demais", "melhor", "a melhor", "impossivel",
+        "surrealmente boa", "fora de serie", "outro nivel", "nivel maximo",
+
+        "poetica", "romantica", "cinematografica", "novelística", "literaria",
+        "artistica", "criativa", "colorida", "viva", "alegre", "feliz", "divertida",
+        "espontanea", "natural", "organica", "instintiva", "plena", "completa",
+        "inteira", "satisfatoria", "gratificante", "recompensadora", "deliciosa",
+        "agradavel", "aprazivel", "encantada", "enfeiticada", "magistral",
+        "imponente", "soberba", "exuberante", "vistosa", "estonteante", "fulgurante",
+        "cintilante", "reluzente", "esfuziante", "efervescente", "borbulhante"
+      ];
+
+      const palavrasNegativas = [
+        "ruim", "pessima", "horrivel", "terrivel", "medíocre", "mediocre", "fraca",
+        "sem graca", "sem sal", "morna", "fria", "gelada", "seca", "vazia", "oca",
+        "apagada", "sem vida", "morta", "estagnada", "parada", "travada", "emperrada",
+        "monotona", "tediosa", "entediante", "cansativa", "exausta", "cansada",
+        "desgastada", "gasta", "batida", "cliche", "comum", "banal", "trivial",
+        "insignificante", "irrelevante", "descartavel", "mediocridade", "pobre",
+
+        "toxica", "doentia", "abusiva", "manipuladora", "controladora", "sufocante",
+        "opressora", "pesada", "carregada", "arrastada", "forcada", "artificial",
+        "falsa", "mentirosa", "hipocrita", "fingida", "superficial", "rasa",
+        "interesseira", "egoista", "mesquinha", "calculista", "fria demais",
+        "destrutiva", "autodestrutiva", "venenosa", "corrosiva", "nociva", "prejudicial",
+        "danosa", "traumatizante", "dolorosa", "amarga", "azeda", "podre", "suja",
+
+        "confusa", "baguncada", "desorganizada", "caotica", "instavel", "fragil",
+        "quebrada", "rachada", "trincada", "desmoronando", "falida", "acabada",
+        "terminada", "encerrada", "sem futuro", "sem rumo", "perdida", "incerta",
+        "duvidosa", "ambigua", "vaga", "indefinida", "enrolada", "complicada",
+        "dificil", "impossivel", "inviavel", "fadada ao fracasso", "condenada",
+        "temporaria", "passageira", "descartavel", "fugaz", "efemera", "ilusoria",
+
+        "distante", "desconectada", "desalinhada", "desarmoniosa", "tensa", "pesada",
+        "conflituosa", "briguenta", "agressiva", "hostil", "arredia", "arisca",
+        "imatura", "infantil", "birrenta", "teimosa", "orgulhosa", "vaidosa",
+        "arrogante", "soberba", "prepotente", "desdenhosa", "deboche", "irônica",
+        "ironica", "cinica", "sarcástica", "sarcastica", "amarga", "ressentida",
+        "magoa", "magoenta", "rancorosa", "ciumenta", "insegura", "paranoica",
+
+        "lixo", "trash", "bosta", "merda", "porcaria", "tranqueira", "cacareco",
+        "furada", "cilada", "roubada", "fiasco", "fracasso", "decepcao", "frustracao",
+        "piada", "palhacada", "circo", "novela mexicana", "drama", "problematica",
+        "surto", "loucura", "nonsense", "sem sentido", "nada a ver", "zoada",
+        "paia", "cringe", "vergonha", "mico", "patetica", "ridicula", "absurda de ruim",
+        "pessima ideia", "erro", "engano", "tropeco", "desastre", "catastrofe",
+
+        "incompleta", "insuficiente", "deficiente", "falha", "defeituosa", "torta",
+        "desajustada", "descompassada", "desencontrada", "solitaria", "vazia de sentido",
+        "desmotivadora", "desanimadora", "deprimente", "triste", "melancolica",
+        "sombria", "escura", "cinza", "nublada", "chuvosa", "tempestuosa", "turbulenta",
+        "desgastante", "drenante", "sugadora", "cansativa demais", "chata", "chatissima",
+        "insuportavel", "intragavel", "indigesta", "pesadelo", "castigo", "pena",
+        "lastimavel", "lamentavel", "desprezivel", "repulsiva", "nojenta",
+        "asquerosa", "medonha", "monstruosa", "sinistra de ruim", "fracassada",
+        "inutil", "esteril", "improdutiva", "atrasada", "atraso de vida", "ancora"
+      ];
+
+      const reacoesArrependimento = [
+        (r) => "Olha só... você digitou '" + r + "' com essa convicção toda. Corajoso. Ou só sem noção mesmo.",
+        (r) => "Registrei aqui: '" + r + "'. Vai ficar salvo no histórico da sua consciência.",
+        (r) => "Caramba, '" + r + "'? Bom saber onde exatamente você coloca o nível da conversa antes de eu responder.",
+        (r) => "Você realmente apertou Enter escrevendo '" + r + "'. Coragem não te falta, só sobra ousadia.",
+        (r) => "Anotado: '" + r + "'. Se quisesse cavar mais fundo, já tinha achado petróleo.",
+        (r) => "Interessante você escolher '" + r + "'. Fala mais sobre você do que sobre qualquer outra coisa.",
+        (r) => "Nossa, '" + r + "'... parabéns pela sinceridade, pelo menos agora o cenário tá bem claro."
+      ];
+
+      while (true) {
+        let resposta = await input("Digite qualquer coisa:");
+
+        let respostaLimpa = resposta
+          .toLowerCase()
+          .trim()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+
+        if (palavrasPositivas.includes(respostaLimpa)) {
+          print("Você digitou " + resposta + "! você acertou");
+        } else if (palavrasNegativas.includes(respostaLimpa)) {
+          const montarFrase = reacoesArrependimento[Math.floor(Math.random() * reacoesArrependimento.length)];
+          print(montarFrase(resposta));
+        } else {
+          print("Você digitou '" + resposta + "'... tente de novo.");
         }
 
-        // Equivalente ao input() - pausa o código até você apertar Enter
-        function input(pergunta = "") {
-            if (pergunta) print(pergunta);
+        print("-------------------------");
+      }
+    }
 
-            caixaTexto.disabled = false;
-            caixaTexto.placeholder = "Digite aqui e aperte Enter...";
-            caixaTexto.focus();
-
-            return new Promise((resolve) => {
-                function aoApertarEnter(evento) {
-                    if (evento.key === 'Enter') {
-                        const valorDigitado = caixaTexto.value;
-
-                        // Mostra na tela o que foi digitado
-                        const p = document.createElement('div');
-                        p.className = 'linha-usuario';
-                        p.textContent = `> ${valorDigitado}`;
-                        tela.appendChild(p);
-
-                        // Limpa e trava o input até o próximo input() ser chamado
-                        caixaTexto.value = '';
-                        caixaTexto.disabled = true;
-                        caixaTexto.placeholder = "Aguardando...";
-                        caixaTexto.removeEventListener('keydown', aoApertarEnter);
-
-                        resolve(valorDigitado); // Devolve o texto para a sua variável
-                    }
-                }
-                caixaTexto.addEventListener('keydown', aoApertarEnter);
-            });
-        }
-
-        // ==========================================
-        // 2. SEU CÓDIGO AQUI (MODIFIQUE À VONTADE)
-        // ==========================================
-        async function main() {
-            print("o que você acha da nossa relação?");
-            print("-------------------------");
-
-            let resposta = await input("Digite qualquer coisa:");
-
-            let respostaLimpa = resposta
-                .toLowerCase()
-                .trim()
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "");
-
-            const palavrasPositivas = [
-                // Originais + variações diretas
-                "linda", "maravilhosa", "incrivel", "delicia", "encantadora", "promissora",
-                "perfeita", "unica", "surreal", "intensa", "verdadeira", "inesquecivel",
-                "magica", "extraordinaria", "gostosa", "foda", "absurda", "impecavel",
-                "sensacional", "apaixonante",
-
-                // Intensidade e paixão
-                "ardente", "avassaladora", "explosiva", "visceral", "profunda", "eletrizante",
-                "magnetica", "viciante", "irresistivel", "envolvente", "febril", "quente",
-                "incandescente", "vulcanica", "frenetica", "arrebatadora", "embriagante",
-                "hipnotica", "sedutora", "provocante", "excitante", "vibrante", "pulsante",
-                "extasiante", "delirante", "insana", "louca", "selvagem", "indomavel",
-                "feroz", "voraz", "devoradora", "obsessiva", "consumidora", "total",
-
-                // Admirações e elogios elevados
-                "espetacular", "fantastica", "fenomenal", "divina", "celestial", "sublime",
-                "esplendida", "magnifica", "grandiosa", "majestosa", "gloriosa", "radiante",
-                "brilhante", "deslumbrante", "fascinante", "cativante", "admiravel",
-                "formidavel", "prodigiosa", "monumental", "epica", "lendaria", "historica",
-                "memoravel", "incomparavel", "inigualavel", "insuperavel", "irrepreensivel",
-                "primorosa", "excelente", "excepcional", "notavel", "extra", "suprema",
-                "soberana", "transcendental", "transcendente", "celeste", "angelical",
-
-                // Afeto, carinho e conexão
-                "amorosa", "carinhosa", "afetuosa", "doce", "meiga", "terna", "gentil",
-                "acolhedora", "aconchegante", "calorosa", "sincera", "pura", "genuina",
-                "autentica", "leal", "fiel", "cumplice", "companheira", "parceira",
-                "unida", "conectada", "sintonizada", "alinhada", "harmonica", "equilibrada",
-                "fluida", "leve", "suave", "serena", "tranquila", "pacifica", "segura",
-                "protetora", "cuidadosa", "atenciosa", "dedicada", "devota", "entregue",
-                "aberta", "transparente", "honesta", "franca", "intima", "proxima",
-
-                // Futuro, solidez e valor
-                "eterna", "infinita", "duradoura", "solida", "firme", "forte", "inabalavel",
-                "indestrutivel", "resistente", "estavel", "consistente", "madura", "evoluida",
-                "crescente", "prospera", "abundante", "rica", "valiosa", "preciosa", "rara",
-                "especial", "sagrada", "abencoada", "iluminada", "sortuda", "afortunada",
-                "vitoriosa", "triunfante", "inspiradora", "motivadora", "transformadora",
-                "libertadora", "curativa", "revigorante", "energizante", "estimulante",
-                "enriquecedora", "construtiva", "positiva", "luminosa", "solar",
-
-                // Gírias, expressões coloquiais e impacto
-                "top", "braba", "insana", "monstra", "sinistra", "animal", "show",
-                "demais", "massa", "daora", "incrivelmente boa", "perfeicao", "obra de arte",
-                "tudo", "meu tudo", "sonho", "um sonho", "paraiso", "meu par", "alma gemea",
-                "destino", "encontro", "sintonia", "quimica", "conexao", "cumplicidade",
-                "tesao", "prazerosa", "saborosa", "suculenta", "doce demais", "gostosa demais",
-                "foda demais", "sensacional demais", "melhor", "a melhor", "impossivel",
-                "surrealmente boa", "fora de serie", "outro nivel", "nivel maximo",
-
-                // Mais adjetivos poéticos e emocionais
-                "poetica", "romantica", "cinematografica", "novelística", "literaria",
-                "artistica", "criativa", "colorida", "viva", "alegre", "feliz", "divertida",
-                "espontanea", "natural", "organica", "instintiva", "plena", "completa",
-                "inteira", "satisfatoria", "gratificante", "recompensadora", "deliciosa",
-                "agradavel", "aprazivel", "encantada", "enfeiticada", "magistral",
-                "imponente", "soberba", "exuberante", "vistosa", "estonteante", "fulgurante",
-                "cintilante", "reluzente", "esfuziante", "efervescente", "borbulhante"
-            ];
-
-            const palavrasNegativas = [
-                // Ruins, fracas e sem graça
-                "ruim", "pessima", "horrivel", "terrivel", "medíocre", "mediocre", "fraca",
-                "sem graca", "sem sal", "morna", "fria", "gelada", "seca", "vazia", "oca",
-                "apagada", "sem vida", "morta", "estagnada", "parada", "travada", "emperrada",
-                "monotona", "tediosa", "entediante", "cansativa", "exausta", "cansada",
-                "desgastada", "gasta", "batida", "cliche", "comum", "banal", "trivial",
-                "insignificante", "irrelevante", "descartavel", "mediocridade", "pobre",
-
-                // Tóxicas, problemáticas e destrutivas
-                "toxica", "doentia", "abusiva", "manipuladora", "controladora", "sufocante",
-                "opressora", "pesada", "carregada", "arrastada", "forcada", "artificial",
-                "falsa", "mentirosa", "hipocrita", "fingida", "superficial", "rasa",
-                "interesseira", "egoista", "mesquinha", "calculista", "fria demais",
-                "destrutiva", "autodestrutiva", "venenosa", "corrosiva", "nociva", "prejudicial",
-                "danosa", "traumatizante", "dolorosa", "amarga", "azeda", "podre", "suja",
-
-                // Instáveis, confusas e sem futuro
-                "confusa", "baguncada", "desorganizada", "caotica", "instavel", "fragil",
-                "quebrada", "rachada", "trincada", "desmoronando", "falida", "acabada",
-                "terminada", "encerrada", "sem futuro", "sem rumo", "perdida", "incerta",
-                "duvidosa", "ambigua", "vaga", "indefinida", "enrolada", "complicada",
-                "dificil", "impossivel", "inviavel", "fadada ao fracasso", "condenada",
-                "temporaria", "passageira", "descartavel", "fugaz", "efemera", "ilusoria",
-
-                // Distância, desconexão e conflito
-                "distante", "desconectada", "desalinhada", "desarmoniosa", "tensa", "pesada",
-                "conflituosa", "briguenta", "agressiva", "hostil", "arredia", "arisca",
-                "imatura", "infantil", "birrenta", "teimosa", "orgulhosa", "vaidosa",
-                "arrogante", "soberba", "prepotente", "desdenhosa", "deboche", "irônica",
-                "ironica", "cinica", "sarcástica", "sarcastica", "amarga", "ressentida",
-                "magoa", "magoenta", "rancorosa", "ciumenta", "insegura", "paranoica",
-
-                // Gírias, deboche e desvalorização
-                "lixo", "trash", "bosta", "merda", "porcaria", "tranqueira", "cacareco",
-                "furada", "cilada", "roubada", "fiasco", "fracasso", "decepcao", "frustracao",
-                "piada", "palhacada", "circo", "novela mexicana", "drama", "problematica",
-                "surto", "loucura", "nonsense", "sem sentido", "nada a ver", "zoada",
-                "paia", "cringe", "vergonha", "mico", "patetica", "ridicula", "absurda de ruim",
-                "pessima ideia", "erro", "engano", "tropeco", "desastre", "catastrofe",
-
-                // Mais adjetivos negativos variados
-                "incompleta", "insuficiente", "deficiente", "falha", "defeituosa", "torta",
-                "desajustada", "descompassada", "desencontrada", "solitaria", "vazia de sentido",
-                "desmotivadora", "desanimadora", "deprimente", "triste", "melancolica",
-                "sombria", "escura", "cinza", "nublada", "chuvosa", "tempestuosa", "turbulenta",
-                "desgastante", "drenante", "sugadora", "cansativa demais", "chata", "chatissima",
-                "insuportavel", "intragavel", "indigesta", "pesadelo", "castigo", "pena",
-                "do", "lastimavel", "lamentavel", "desprezivel", "repulsiva", "nojenta",
-                "asquerosa", "medonha", "monstruosa", "sinistra de ruim", "fracassada",
-                "inutil", "esteril", "improdutiva", "atrasada", "atraso de vida", "ancora"
-            ];
-
-            const reacoesArrependimento = [
-                "Olha só... você digitou '" + resposta + "' com essa convicção toda. Corajoso. Ou só sem noção mesmo.",
-                "Registrei aqui: '" + resposta + "'. Vai ficar salvo no histórico da sua consciência.",
-                "Caramba, '" + resposta + "'? Bom saber onde exatamente você coloca o nível da conversa antes de eu responder.",
-                "Você realmente apertou Enter escrevendo '" + resposta + "'. Coragem não te falta, só sobra ousadia.",
-                "Anotado: '" + resposta + "'. Se quisesse cavar mais fundo, já tinha achado petróleo.",
-                "Interessante você escolher '" + resposta + "'. Fala mais sobre você do que sobre qualquer outra coisa.",
-                "Nossa, '" + resposta + "'... parabéns pela sinceridade, pelo menos agora o cenário tá bem claro."
-            ];
-
-            if (palavrasPositivas.includes(respostaLimpa)) {
-                print("Você digitou " + resposta + "! você acertou");
-            }
-            else if (palavrasNegativas.includes(respostaLimpa)) {
-                const bronca = reacoesArrependimento[Math.floor(Math.random() * reacoesArrependimento.length)];
-                print(bronca);
-            }
-            else {
-                print("Você digitou '" + resposta + "'... nem bom, nem ruim, só um meio-termo qualquer.");
-            }
-
-            print("-------------------------");
-            let continuar = await input("Quer testar de novo? (s/n)");
-
-            if (continuar.toLowerCase() === "s") {
-                tela.innerHTML = ""; // Limpa a tela
-                main(); // Reinicia o programa
-            } else {
-                print("Programa encerrado.");
-            }
-        }
-
-        // Inicia o script
-        main();
-    </script>
+    main();
+  </script>
 
 </body>
-
 </html>
