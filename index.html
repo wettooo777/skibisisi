@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Terminal</title>
+  <title>Terminal da Relação</title>
   <style>
     * {
       box-sizing: border-box;
@@ -150,13 +150,29 @@
       opacity: 0.35;
       cursor: default;
     }
+
+    body { gap: 10px; }
+    #cabecalho { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:2px 0 12px; border-bottom:1px solid #2e4536; flex-shrink:0; z-index:2; }
+    .marca { display:flex; align-items:center; gap:9px; color:#78e6a4; font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+    .indicador { width:8px; height:8px; border-radius:50%; background:#78e6a4; box-shadow:0 0 12px rgba(120,230,164,.75); flex-shrink:0; }
+    #status-vocabulario { color:#93a69a; font-size:11px; text-align:right; white-space:nowrap; }
+    .linha-sistema { color:#93a69a; }
+    .linha-neutra { color:#e9c77d; }
+    #area-input { border:1px solid #2e4536; border-radius:9px; padding:10px 10px 10px 13px; background:rgba(18,25,20,.96); }
+    #btn-enviar { background:#1b2a20; border-color:#385343; border-radius:7px; padding:7px 13px; }
+    @media (max-width:420px) { #status-vocabulario { font-size:10px; } .marca { font-size:11px; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }
   </style>
 </head>
 <body>
 
   <div id="camada-coracoes" aria-hidden="true"></div>
 
-  <div id="tela"></div>
+  <header id="cabecalho">
+    <div class="marca"><span class="indicador"></span> Terminal da relação</div>
+    <div id="status-vocabulario">10.000 entradas</div>
+  </header>
+  <div id="tela" role="log" aria-live="polite" aria-relevant="additions"></div>
 
   <div id="area-input">
     <span id="prompt-simbolo">></span>
@@ -165,383 +181,804 @@
   </div>
 
   <script>
-    const tela = document.getElementById('tela');
-    const caixaTexto = document.getElementById('caixa-texto');
-    const btnEnviar = document.getElementById('btn-enviar');
-    const camadaCoracoes = document.getElementById('camada-coracoes');
+    const tela = document.getElementById("tela");
+    const caixaTexto = document.getElementById("caixa-texto");
+    const btnEnviar = document.getElementById("btn-enviar");
+    const camadaCoracoes = document.getElementById("camada-coracoes");
+    const statusVocabulario = document.getElementById("status-vocabulario");
+
+    const SEMENTES = {
+  "muitoBoas": [
+    "perfeita",
+    "maravilhosa",
+    "incrivel",
+    "surreal",
+    "inesquecivel",
+    "magica",
+    "extraordinaria",
+    "foda",
+    "absurda",
+    "impecavel",
+    "sensacional",
+    "apaixonante",
+    "avassaladora",
+    "visceral",
+    "profunda",
+    "eletrizante",
+    "magnetica",
+    "viciante",
+    "irresistivel",
+    "envolvente",
+    "arrebatadora",
+    "embriagante",
+    "hipnotica",
+    "extasiante",
+    "delirante",
+    "insana",
+    "selvagem",
+    "indomavel",
+    "feroz",
+    "voraz",
+    "devoradora",
+    "obsessiva",
+    "consumidora",
+    "espetacular",
+    "fantastica",
+    "fenomenal",
+    "divina",
+    "celestial",
+    "sublime",
+    "esplendida",
+    "magnifica",
+    "grandiosa",
+    "majestosa",
+    "gloriosa",
+    "deslumbrante",
+    "fascinante",
+    "cativante",
+    "admiravel",
+    "formidavel",
+    "prodigiosa",
+    "monumental",
+    "epica",
+    "lendaria",
+    "memoravel",
+    "incomparavel",
+    "inigualavel",
+    "insuperavel",
+    "irrepreensivel",
+    "suprema",
+    "soberana",
+    "transcendental",
+    "transcendente",
+    "eterna",
+    "infinita",
+    "inabalavel",
+    "indestrutivel",
+    "sagrada",
+    "transformadora",
+    "braba",
+    "monstra",
+    "sinistra",
+    "perfeicao",
+    "paraiso",
+    "destino",
+    "cumplicidade",
+    "cinematografica",
+    "enfeiticada",
+    "magistral",
+    "imponente",
+    "exuberante",
+    "estonteante",
+    "hipnotizante",
+    "encantadora",
+    "radiante",
+    "graciosa",
+    "elegante",
+    "sofisticada",
+    "carismática",
+    "excepcional",
+    "estupenda",
+    "impressionante",
+    "estelar",
+    "esplendorosa",
+    "inestimável",
+    "fabulosa",
+    "descomunal",
+    "colossal",
+    "inconfundível",
+    "excepcionalíssima",
+    "magnânima"
+  ],
+  "boas": [
+    "linda",
+    "delicia",
+    "promissora",
+    "unica",
+    "intensa",
+    "verdadeira",
+    "gostosa",
+    "ardente",
+    "explosiva",
+    "febril",
+    "quente",
+    "incandescente",
+    "vulcanica",
+    "frenetica",
+    "sedutora",
+    "provocante",
+    "excitante",
+    "vibrante",
+    "pulsante",
+    "louca",
+    "total",
+    "brilhante",
+    "historica",
+    "primorosa",
+    "excelente",
+    "notavel",
+    "extra",
+    "celeste",
+    "angelical",
+    "amorosa",
+    "carinhosa",
+    "afetuosa",
+    "doce",
+    "meiga",
+    "terna",
+    "gentil",
+    "acolhedora",
+    "aconchegante",
+    "calorosa",
+    "sincera",
+    "pura",
+    "genuina",
+    "autentica",
+    "leal",
+    "fiel",
+    "companheira",
+    "parceira",
+    "unida",
+    "conectada",
+    "sintonizada",
+    "alinhada",
+    "harmonica",
+    "equilibrada",
+    "fluida",
+    "leve",
+    "suave",
+    "serena",
+    "tranquila",
+    "pacifica",
+    "segura",
+    "protetora",
+    "cuidadosa",
+    "atenciosa",
+    "dedicada",
+    "devota",
+    "entregue",
+    "aberta",
+    "transparente",
+    "honesta",
+    "franca",
+    "intima",
+    "proxima",
+    "duradoura",
+    "solida",
+    "firme",
+    "forte",
+    "resistente",
+    "estavel",
+    "consistente",
+    "madura",
+    "evoluida",
+    "crescente",
+    "prospera",
+    "abundante",
+    "rica",
+    "valiosa",
+    "preciosa",
+    "rara",
+    "especial",
+    "abencoada",
+    "iluminada",
+    "sortuda",
+    "afortunada",
+    "vitoriosa",
+    "triunfante",
+    "inspiradora",
+    "motivadora",
+    "libertadora",
+    "curativa",
+    "revigorante"
+  ],
+  "medias": [
+    "talvez",
+    "depende",
+    "estranho",
+    "estranha",
+    "esquisito",
+    "esquisita",
+    "curioso",
+    "curiosa",
+    "peculiar",
+    "singular",
+    "exotico",
+    "diferente",
+    "outro",
+    "outra",
+    "random",
+    "aleatorio",
+    "caos",
+    "ordem",
+    "equilibrio",
+    "jogo",
+    "partida",
+    "fase",
+    "nivel",
+    "checkpoint",
+    "comeco",
+    "meio",
+    "fim",
+    "voo",
+    "salto",
+    "mergulho",
+    "normal",
+    "comum",
+    "mediana",
+    "mediano",
+    "razoável",
+    "regular",
+    "neutra",
+    "neutro",
+    "aceitável",
+    "previsível",
+    "simples",
+    "básica",
+    "básico",
+    "discreta",
+    "discreto",
+    "moderada",
+    "moderado",
+    "estática",
+    "constante",
+    "cotidiana",
+    "rotineira",
+    "familiar",
+    "conhecida",
+    "habitual",
+    "tradicional",
+    "convencional",
+    "padrão",
+    "típica",
+    "típico",
+    "ordinária",
+    "objetivo",
+    "objetiva",
+    "prática",
+    "prático",
+    "funcional",
+    "suficiente",
+    "adequada",
+    "adequado",
+    "possível",
+    "provável",
+    "incerta",
+    "incerto",
+    "indefinida",
+    "indefinido",
+    "ambígua",
+    "ambíguo",
+    "vaga",
+    "parcial",
+    "incompleta",
+    "limitado",
+    "limitada",
+    "restrita",
+    "restrito",
+    "reservada",
+    "reservado",
+    "quieta",
+    "quieto",
+    "silenciosa",
+    "silencioso",
+    "tímida",
+    "tímido",
+    "cautelosa",
+    "cauteloso",
+    "observadora",
+    "observador",
+    "séria",
+    "sério",
+    "formal",
+    "contida",
+    "contido"
+  ],
+  "muitoRuins": [
+    "pessima",
+    "horrivel",
+    "terrivel",
+    "mediocre",
+    "morta",
+    "desmoronando",
+    "falida",
+    "acabada",
+    "terminada",
+    "encerrada",
+    "impossivel",
+    "inviavel",
+    "condenada",
+    "toxica",
+    "doentia",
+    "abusiva",
+    "manipuladora",
+    "controladora",
+    "sufocante",
+    "opressora",
+    "falsa",
+    "mentirosa",
+    "hipocrita",
+    "fingida",
+    "interesseira",
+    "egoista",
+    "mesquinha",
+    "calculista",
+    "destrutiva",
+    "autodestrutiva",
+    "venenosa",
+    "corrosiva",
+    "nociva",
+    "prejudicial",
+    "danosa",
+    "traumatizante",
+    "dolorosa",
+    "podre",
+    "suja",
+    "agressiva",
+    "hostil",
+    "arrogante",
+    "soberba",
+    "prepotente",
+    "desdenhosa",
+    "deboche",
+    "ironica",
+    "cinica",
+    "sarcastica",
+    "amarga",
+    "ressentida",
+    "rancorosa",
+    "decepcao",
+    "frustracao",
+    "patetica",
+    "ridicula",
+    "desastre",
+    "catastrofe",
+    "deprimente",
+    "tempestuosa",
+    "turbulenta",
+    "insuportavel",
+    "intragavel",
+    "indigesta",
+    "pesadelo",
+    "castigo",
+    "lastimavel",
+    "lamentavel",
+    "desprezivel",
+    "repulsiva",
+    "nojenta",
+    "asquerosa",
+    "medonha",
+    "monstruosa",
+    "fracassada",
+    "inutil",
+    "esteril",
+    "improdutiva",
+    "liso",
+    "lisa",
+    "falido",
+    "endividado",
+    "endividada",
+    "maluco",
+    "maluca",
+    "surtado",
+    "surtada",
+    "chilique",
+    "pirraca",
+    "mimimi",
+    "chororo",
+    "choro",
+    "lamentacao",
+    "reclamacao",
+    "jamais",
+    "foda-se",
+    "tristeza",
+    "sofrimento",
+    "angustia",
+    "desespero"
+  ],
+  "ruins": [
+    "ruim",
+    "fraca",
+    "morna",
+    "fria",
+    "seca",
+    "vazia",
+    "oca",
+    "apagada",
+    "estagnada",
+    "parada",
+    "travada",
+    "emperrada",
+    "monotona",
+    "tediosa",
+    "entediante",
+    "cansativa",
+    "exausta",
+    "cansada",
+    "desgastada",
+    "gasta",
+    "batida",
+    "cliche",
+    "banal",
+    "trivial",
+    "insignificante",
+    "irrelevante",
+    "descartavel",
+    "mediocridade",
+    "pobre",
+    "pesada",
+    "carregada",
+    "arrastada",
+    "forcada",
+    "artificial",
+    "superficial",
+    "rasa",
+    "azeda",
+    "confusa",
+    "baguncada",
+    "desorganizada",
+    "instavel",
+    "fragil",
+    "quebrada",
+    "rachada",
+    "trincada",
+    "perdida",
+    "duvidosa",
+    "enrolada",
+    "complicada",
+    "dificil",
+    "temporaria",
+    "passageira",
+    "fugaz",
+    "efemera",
+    "ilusoria",
+    "distante",
+    "desconectada",
+    "desalinhada",
+    "desarmoniosa",
+    "tensa",
+    "conflituosa",
+    "briguenta",
+    "arredia",
+    "arisca",
+    "imatura",
+    "infantil",
+    "birrenta",
+    "teimosa",
+    "orgulhosa",
+    "vaidosa",
+    "magoa",
+    "magoenta",
+    "ciumenta",
+    "insegura",
+    "paranoica",
+    "drama",
+    "problematica",
+    "nonsense",
+    "zoada",
+    "paia",
+    "cringe",
+    "erro",
+    "engano",
+    "tropeco",
+    "insuficiente",
+    "deficiente",
+    "falha",
+    "defeituosa",
+    "torta",
+    "desajustada",
+    "descompassada",
+    "desencontrada",
+    "solitaria",
+    "desmotivadora",
+    "desanimadora",
+    "triste",
+    "melancolica",
+    "sombria",
+    "escura",
+    "cinza"
+  ]
+};
+    const MODIFICADORES = ["muito", "super", "extremamente", "incrivelmente", "realmente", "genuinamente", "simplesmente", "absurdamente", "especialmente", "verdadeiramente"];
+    const COMPLEMENTOS = {
+  "muitoBoas": [
+    "demais",
+    "de verdade",
+    "pra caramba",
+    "sem comparação",
+    "em todos os sentidos",
+    "de um jeito raro",
+    "até dizer chega",
+    "mais do que parece",
+    "do jeitinho que eu gosto"
+  ],
+  "boas": [
+    "de verdade",
+    "na medida certa",
+    "sem esforço",
+    "pra valer",
+    "no dia a dia",
+    "quando importa",
+    "de um jeito especial",
+    "mais do que imagina",
+    "com certeza"
+  ],
+  "medias": [
+    "na maior parte do tempo",
+    "em alguns momentos",
+    "até certo ponto",
+    "por enquanto",
+    "sem grandes surpresas",
+    "de vez em quando",
+    "no geral",
+    "em certos aspectos",
+    "sem exageros"
+  ],
+  "ruins": [
+    "ultimamente",
+    "em alguns momentos",
+    "mais do que deveria",
+    "sem muita explicação",
+    "com frequência",
+    "no dia a dia",
+    "em vários aspectos",
+    "de um jeito complicado",
+    "além da conta"
+  ],
+  "muitoRuins": [
+    "de verdade",
+    "sem exagero",
+    "em vários aspectos",
+    "mais do que deveria",
+    "de forma preocupante",
+    "sem justificativa",
+    "em nível crítico",
+    "com frequência",
+    "sem condições"
+  ]
+};
 
     function normalizar(texto) {
-      return texto
-        .toLowerCase()
-        .trim()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "");
+      return String(texto).toLocaleLowerCase("pt-BR").trim().normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^\p{L}\p{N}\s'-]/gu, "")
+        .replace(/\s+/g, " ");
     }
 
     function print(texto, classeExtra = "") {
-      const p = document.createElement('div');
-      p.className = `linha-print ${classeExtra}`.trim();
-      p.textContent = texto;
-      tela.appendChild(p);
+      const linha = document.createElement("div");
+      linha.className = `linha-print ${classeExtra}`.trim();
+      linha.textContent = texto;
+      tela.appendChild(linha);
       tela.scrollTop = tela.scrollHeight;
+    }
+
+    function escolherAleatorio(lista) {
+      return lista[Math.floor(Math.random() * lista.length)];
     }
 
     function soltarCoracoes(quantidade = 18) {
       const emojis = ["❤️", "💖", "💘", "💕", "💗", "💓", "✨"];
       const largura = window.innerWidth || document.documentElement.clientWidth;
-
       for (let i = 0; i < quantidade; i++) {
-        const span = document.createElement('span');
-        span.className = 'coracao';
-        span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-
-        const leftPx = Math.random() * Math.max(0, largura - 32);
+        const coracao = document.createElement("span");
+        coracao.className = "coracao";
+        coracao.textContent = escolherAleatorio(emojis);
         const duracao = (1.8 + Math.random() * 1.9).toFixed(2) + "s";
         const atraso = (Math.random() * 0.45).toFixed(2) + "s";
-        const escala = (0.8 + Math.random() * 0.9).toFixed(2);
-        const desvioX = Math.round((Math.random() - 0.5) * 140) + "px";
-        const giro = Math.round((Math.random() - 0.5) * 540) + "deg";
-
-        span.style.left = `${leftPx}px`;
-        span.style.setProperty('--duracao', duracao);
-        span.style.animationDelay = atraso;
-        span.style.setProperty('--escala', escala);
-        span.style.setProperty('--desvioX', desvioX);
-        span.style.setProperty('--giro', giro);
-
-        camadaCoracoes.appendChild(span);
-
-        const tempoTotalMs = (parseFloat(duracao) + parseFloat(atraso) + 0.2) * 1000;
-        setTimeout(() => {
-          span.remove();
-        }, tempoTotalMs);
+        coracao.style.left = `${Math.random() * Math.max(0, largura - 32)}px`;
+        coracao.style.setProperty("--duracao", duracao);
+        coracao.style.animationDelay = atraso;
+        coracao.style.setProperty("--escala", (0.8 + Math.random() * 0.9).toFixed(2));
+        coracao.style.setProperty("--desvioX", `${Math.round((Math.random() - 0.5) * 140)}px`);
+        coracao.style.setProperty("--giro", `${Math.round((Math.random() - 0.5) * 540)}deg`);
+        camadaCoracoes.appendChild(coracao);
+        window.setTimeout(() => coracao.remove(), (parseFloat(duracao) + parseFloat(atraso) + 0.2) * 1000);
       }
     }
 
-    function input(pergunta = "") {
-      if (pergunta) print(pergunta);
+    function construirBanco() {
+      const banco = new Map();
+      for (const [nivel, termosBase] of Object.entries(SEMENTES)) {
+        const entradas = new Set();
+        for (const termo of termosBase) {
+          entradas.add(termo);
+          for (const modificador of MODIFICADORES) entradas.add(`${modificador} ${termo}`);
+          for (const complemento of COMPLEMENTOS[nivel]) entradas.add(`${termo} ${complemento}`);
+        }
+        const normalizadas = [...entradas].map(normalizar);
+        if (normalizadas.length !== 2000 || new Set(normalizadas).size !== 2000) {
+          throw new Error(`A categoria ${nivel} não contém 2.000 entradas únicas.`);
+        }
+        for (const termo of normalizadas) {
+          if (banco.has(termo)) throw new Error(`Termo duplicado entre categorias: ${termo}`);
+          banco.set(termo, nivel);
+        }
+      }
+      if (banco.size !== 10000) throw new Error(`Banco incompleto: ${banco.size} entradas.`);
+      return banco;
+    }
 
+    function flexoes(termo) {
+      const formas = new Set([termo]);
+      if (termo.endsWith("a")) {
+        formas.add(termo.slice(0, -1) + "o");
+        formas.add(termo + "s");
+        formas.add(termo.slice(0, -1) + "os");
+      } else if (termo.endsWith("o")) {
+        formas.add(termo.slice(0, -1) + "a");
+        formas.add(termo + "s");
+        formas.add(termo.slice(0, -1) + "as");
+      } else if (termo.endsWith("vel")) {
+        formas.add(termo.slice(0, -1) + "is");
+      } else {
+        formas.add(termo + "s");
+      }
+      return [...formas];
+    }
+
+    function construirAliases() {
+      const aliases = new Map();
+      for (const [nivel, termosBase] of Object.entries(SEMENTES)) {
+        for (const termo of termosBase) {
+          for (const forma of flexoes(normalizar(termo))) {
+            aliases.set(forma, nivel);
+            for (const modificador of MODIFICADORES) aliases.set(`${modificador} ${forma}`, nivel);
+            for (const complemento of COMPLEMENTOS[nivel]) aliases.set(`${forma} ${normalizar(complemento)}`, nivel);
+          }
+        }
+      }
+      ["amor", "meu amor", "mozão", "meu bem", "vida", "minha vida", "xodó", "paixão", "meu coração", "minha pessoa", "meu porto seguro", "minha felicidade", "meu carinho", "meu mundo"]
+        .forEach((termo) => aliases.set(normalizar(termo), "muitoBoas"));
+      return aliases;
+    }
+
+    const banco = construirBanco();
+    const aliases = construirAliases();
+    statusVocabulario.textContent = `${banco.size.toLocaleString("pt-BR")} entradas`;
+
+    function pedirEntrada(pergunta = "") {
+      if (pergunta) print(pergunta, "linha-sistema");
       caixaTexto.disabled = false;
       btnEnviar.disabled = false;
-      caixaTexto.placeholder = "Digite aqui e aperte Enter...";
+      caixaTexto.placeholder = "Digite uma palavra ou frase...";
       caixaTexto.focus();
-
       return new Promise((resolve) => {
         function concluirEnvio() {
-          const valorDigitado = caixaTexto.value;
-
-          const p = document.createElement('div');
-          p.className = 'linha-usuario';
-          p.textContent = `> ${valorDigitado}`;
-          tela.appendChild(p);
-
-          caixaTexto.value = '';
+          const valor = caixaTexto.value.trim();
+          if (!valor) {
+            print("Digite alguma coisa para o terminal analisar.", "linha-sistema");
+            caixaTexto.focus();
+            return;
+          }
+          print(`> ${valor}`, "linha-usuario");
+          caixaTexto.value = "";
           caixaTexto.disabled = true;
           btnEnviar.disabled = true;
           caixaTexto.placeholder = "Aguardando...";
-          caixaTexto.removeEventListener('keydown', aoApertarEnter);
-          btnEnviar.removeEventListener('click', concluirEnvio);
+          caixaTexto.removeEventListener("keydown", aoApertarEnter);
+          btnEnviar.removeEventListener("click", concluirEnvio);
           tela.scrollTop = tela.scrollHeight;
-
-          resolve(valorDigitado);
+          resolve(valor);
         }
-
         function aoApertarEnter(evento) {
-          if (evento.key === 'Enter') {
+          if (evento.key === "Enter") {
             evento.preventDefault();
             concluirEnvio();
           }
         }
-
-        caixaTexto.addEventListener('keydown', aoApertarEnter);
-        btnEnviar.addEventListener('click', concluirEnvio);
+        caixaTexto.addEventListener("keydown", aoApertarEnter);
+        btnEnviar.addEventListener("click", concluirEnvio);
       });
     }
 
-    // Monta exatamente 1.000 itens únicos por categoria sem cruzar entre conjuntos
-    function construirCategorias5000() {
-      const usadosGlobalmente = new Set();
-
-      function preencherAte1000(sementes, prefixos, sufixos) {
-        const lista = [];
-        const adicionar = (item) => {
-          const limpo = normalizar(item);
-          if (!limpo || usadosGlobalmente.has(limpo) || lista.length >= 1000) return;
-          usadosGlobalmente.add(limpo);
-          lista.push(limpo);
-        };
-
-        for (const s of sementes) adicionar(s);
-
-        for (const p of prefixos) {
-          for (const s of sementes) {
-            if (lista.length >= 1000) break;
-            adicionar(`${p} ${s}`);
-          }
-          if (lista.length >= 1000) break;
+    function localizarCategoria(texto) {
+      const normalizado = normalizar(texto);
+      if (!normalizado) return null;
+      if (banco.has(normalizado)) return banco.get(normalizado);
+      if (aliases.has(normalizado)) return aliases.get(normalizado);
+      const palavras = normalizado.split(" ");
+      for (let tamanho = Math.min(palavras.length, 12); tamanho >= 1; tamanho--) {
+        for (let inicio = 0; inicio <= palavras.length - tamanho; inicio++) {
+          const trecho = palavras.slice(inicio, inicio + tamanho).join(" ");
+          if (banco.has(trecho)) return banco.get(trecho);
+          if (aliases.has(trecho)) return aliases.get(trecho);
         }
-
-        for (const s of sementes) {
-          for (const sf of sufixos) {
-            if (lista.length >= 1000) break;
-            adicionar(`${s} ${sf}`);
-          }
-          if (lista.length >= 1000) break;
-        }
-
-        let contador = 1;
-        while (lista.length < 1000) {
-          const base = sementes[contador % sementes.length];
-          adicionar(`${base} ${contador}`);
-          contador++;
-        }
-
-        return lista;
       }
-
-      const muitoBoas = preencherAte1000(
-        [
-          "perfeita", "maravilhosa", "incrivel", "surreal", "inesquecivel", "magica",
-          "extraordinaria", "foda", "absurda", "impecavel", "sensacional", "apaixonante",
-          "avassaladora", "visceral", "profunda", "eletrizante", "magnetica", "viciante",
-          "irresistivel", "envolvente", "arrebatadora", "embriagante", "hipnotica",
-          "extasiante", "delirante", "insana", "selvagem", "indomavel", "feroz", "voraz",
-          "devoradora", "obsessiva", "consumidora", "espetacular", "fantastica", "fenomenal",
-          "divina", "celestial", "sublime", "esplendida", "magnifica", "grandiosa",
-          "majestosa", "gloriosa", "deslumbrante", "fascinante", "cativante", "admiravel",
-          "formidavel", "prodigiosa", "monumental", "epica", "lendaria", "memoravel",
-          "incomparavel", "inigualavel", "insuperavel", "irrepreensivel", "suprema",
-          "soberana", "transcendental", "transcendente", "eterna", "infinita", "inabalavel",
-          "indestrutivel", "sagrada", "transformadora", "braba", "monstra", "sinistra",
-          "animal", "perfeicao", "obra de arte", "meu tudo", "paraiso", "alma gemea",
-          "destino", "cumplicidade", "foda demais", "sensacional demais", "a melhor",
-          "surrealmente boa", "fora de serie", "outro nivel", "nivel maximo",
-          "cinematografica", "enfeiticada", "magistral", "imponente", "exuberante",
-          "estonteante", "fenomenal demais", "absurdamente boa", "pura magia", "ouro puro"
-        ],
-        ["super", "ultra", "mega", "hiper", "bem", "muito", "realmente", "completamente"],
-        ["demais", "mesmo", "de verdade", "com certeza", "sem duvida", "no talo", "ao extremo", "de respeito"]
-      );
-
-      const boas = preencherAte1000(
-        [
-          "linda", "delicia", "encantadora", "promissora", "unica", "intensa", "verdadeira",
-          "gostosa", "ardente", "explosiva", "febril", "quente", "incandescente", "vulcanica",
-          "frenetica", "sedutora", "provocante", "excitante", "vibrante", "pulsante",
-          "louca", "total", "radiante", "brilhante", "historica", "primorosa", "excelente",
-          "excepcional", "notavel", "extra", "celeste", "angelical", "amorosa", "carinhosa",
-          "afetuosa", "doce", "meiga", "terna", "gentil", "acolhedora", "aconchegante",
-          "calorosa", "sincera", "pura", "genuina", "autentica", "leal", "fiel",
-          "companheira", "parceira", "unida", "conectada", "sintonizada", "alinhada",
-          "harmonica", "equilibrada", "fluida", "leve", "suave", "serena", "tranquila",
-          "pacifica", "segura", "protetora", "cuidadosa", "atenciosa", "dedicada", "devota",
-          "entregue", "aberta", "transparente", "honesta", "franca", "intima", "proxima",
-          "duradoura", "solida", "firme", "forte", "resistente", "estavel", "consistente",
-          "madura", "evoluida", "crescente", "prospera", "abundante", "rica", "valiosa",
-          "preciosa", "rara", "especial", "abencoada", "iluminada", "sortuda", "afortunada",
-          "vitoriosa", "triunfante", "inspiradora", "motivadora", "libertadora", "curativa",
-          "revigorante", "energizante", "estimulante", "enriquecedora", "construtiva",
-          "positiva", "luminosa", "solar", "top", "show", "massa", "daora", "tudo",
-          "sonho", "meu par", "encontro", "sintonia", "quimica", "conexao", "tesao",
-          "prazerosa", "saborosa", "suculenta", "melhor", "poetica", "romantica",
-          "criativa", "colorida", "viva", "alegre", "feliz", "divertida", "espontanea",
-          "natural", "organica", "plena", "completa", "inteira", "gratificante", "agradavel",
-          "chave", "fechado", "fechada", "amor", "mozinho", "mozao", "benzinho", "xodo",
-          "clima", "climinha", "vibe"
-        ],
-        ["bem", "bastante", "meio", "tipo", "quase", "tao", "cheia de", "so"],
-        ["boa", "legal", "fofa", "certa", "forte", "bonita", "maneira", "da hora"]
-      );
-
-      const medias = preencherAte1000(
-        [
-          "cachorro", "gato", "lobo", "leao", "tigre", "onca", "pantera", "aguia", "falcao",
-          "coruja", "cavalo", "egua", "potro", "touro", "vaca", "bezerro", "cabra", "bode",
-          "ovelha", "carneiro", "porco", "javali", "urso", "raposa", "coelho", "lebre",
-          "esquilo", "castor", "lontra", "foca", "morsa", "golfinho", "baleia", "tubarao",
-          "polvo", "lula", "arraia", "tartaruga", "jacare", "crocodilo", "iguana", "camaleao",
-          "cobra", "jiboia", "sucuri", "sapo", "ra", "perereca", "salamandra", "axolote",
-          "gaviao", "condor", "cisne", "pato", "ganso", "marreco", "flamingo", "arara",
-          "papagaio", "calopsita", "tucano", "beija-flor", "pomba", "corvo", "gralha",
-          "pardal", "canario", "galo", "galinha", "pinto", "pavao", "faisao", "codorna",
-          "peru", "ema", "avestruz", "pinguim", "albatroz", "gaivota", "pelicano", "garca",
-          "tuiuiu", "cervo", "veado", "alce", "rena", "camelo", "dromedario", "lhama",
-          "alpaca", "girafa", "zebra", "elefante", "rinoceronte", "hipopotamo", "chacal",
-          "coyote", "guaxinim", "quati", "furon", "texugo", "doninha", "marta", "vison",
-          "canguru", "coala", "ornitorrinco", "equidna", "tatu", "tamandua", "preguica",
-          "macaco", "chimpanze", "gorila", "orangotango", "babuino", "sagui", "mico",
-          "lemure", "morcego", "ourico", "porco-espinho", "capivara", "chinchila", "hamster",
-          "camundongo", "formiga", "cupim", "abelha", "vespa", "marimbondo", "besouro",
-          "joaninha", "borboleta", "mariposa", "libelula", "gafanhoto", "grilo", "cigarra",
-          "percevejo", "minhoca", "caracol", "estrela-do-mar", "agua-viva", "anemona",
-          "corais", "caranguejo", "siri", "lagosta", "camarao", "mexilhao", "ostra",
-          "peixe-boi", "piranha", "pacu", "pintado", "dourado", "tambaqui", "tilapia",
-          "salmao", "atum", "bacalhau", "sardinha", "bagre", "enguia", "moreia",
-          "cavalo-marinho", "baiacu", "peixe-espada", "raia-manta", "narval", "beluga",
-          "orca", "gazela", "gnu", "bufalo", "bisao", "iaque", "cachalote", "boto",
-          "ariranha", "jaguarundi", "lobo-guara", "seriema", "soco", "jacana", "perdiz",
-          "inhambu", "tanto faz", "sei la", "vai saber", "quem sabe", "talvez", "depende",
-          "estranho", "estranha", "esquisito", "esquisita", "curioso", "curiosa",
-          "peculiar", "singular", "exotico", "diferente", "outro", "outra", "random",
-          "aleatorio", "caos", "ordem", "equilibrio", "jogo", "partida", "fase", "nivel",
-          "checkpoint", "comeco", "meio", "fim", "voo", "salto", "mergulho", "sonho acordado"
-        ],
-        ["modo", "tipo", "versao", "cena", "fase", "plano", "clima", "estilo"],
-        ["solto", "aleatorio", "curioso", "misterioso", "simples", "normal", "tranquilo", "calmo"]
-      );
-
-      const ruins = preencherAte1000(
-        [
-          "ruim", "fraca", "sem graca", "sem sal", "morna", "fria", "seca", "vazia", "oca",
-          "apagada", "sem vida", "estagnada", "parada", "travada", "emperrada", "monotona",
-          "tediosa", "entediante", "cansativa", "exausta", "cansada", "desgastada", "gasta",
-          "batida", "cliche", "comum", "banal", "trivial", "insignificante", "irrelevante",
-          "descartavel", "mediocridade", "pobre", "pesada", "carregada", "arrastada",
-          "forcada", "artificial", "superficial", "rasa", "fria demais", "amarga", "azeda",
-          "confusa", "baguncada", "desorganizada", "instavel", "fragil", "quebrada",
-          "rachada", "trincada", "sem rumo", "perdida", "incerta", "duvidosa", "ambigua",
-          "vaga", "indefinida", "enrolada", "complicada", "dificil", "temporaria",
-          "passageira", "fugaz", "efemera", "ilusoria", "distante", "desconectada",
-          "desalinhada", "desarmoniosa", "tensa", "conflituosa", "briguenta", "arredia",
-          "arisca", "imatura", "infantil", "birrenta", "teimosa", "orgulhosa", "vaidosa",
-          "magoa", "magoenta", "ciumenta", "insegura", "paranoica", "novela mexicana",
-          "drama", "problematica", "nonsense", "sem sentido", "nada a ver", "zoada",
-          "paia", "cringe", "erro", "engano", "tropeco", "incompleta", "insuficiente",
-          "deficiente", "falha", "defeituosa", "torta", "desajustada", "descompassada",
-          "desencontrada", "solitaria", "desmotivadora", "desanimadora", "triste",
-          "melancolica", "sombria", "escura", "cinza", "nublada", "chuvosa", "desgastante",
-          "drenante", "sugadora", "cansativa demais", "chata", "chatissima", "pena",
-          "atrasada", "atraso de vida", "ancora", "desnecessario", "dispensavel",
-          "sobrando", "atrapalhando", "encostado", "folgado", "preguicoso", "lerdo",
-          "devagar", "lento", "travado", "bugado", "quebrado", "estragado", "pifado",
-          "sem bateria", "sem sinal", "sem credito", "atrasado", "perdido", "confuso",
-          "chato", "enjoado", "cansado", "exausto", "de saco cheio", "sem saco",
-          "sem paciencia", "sem cabeca", "mimado", "fresco", "chato pra caramba",
-          "chato demais", "sem pe nem cabeca", "esquece", "deixa pra la", "nao ligo",
-          "nao cola", "nao desce", "engasgado", "indigesto", "pesado demais",
-          "carregado demais", "desanimador", "tedio", "monotonia", "apatia",
-          "indiferenca", "frieza", "medroso", "molenga", "mole", "gelatina", "mingau",
-          "reiniciando", "travando tudo", "sem resposta", "timeout", "esquecido",
-          "segunda-feira", "segunda feira", "despedida", "adeus", "tchau"
-        ],
-        ["bem", "meio", "super", "toda", "tudo", "nada", "pouco", "cada vez mais"],
-        ["chata", "fraca", "parada", "morna", "cansativa", "sem graca", "enrolada", "travada"]
-      );
-
-      const muitoRuins = preencherAte1000(
-        [
-          "pessima", "horrivel", "terrivel", "mediocre", "morta", "desmoronando", "falida",
-          "acabada", "terminada", "encerrada", "sem futuro", "impossivel", "inviavel",
-          "fadada ao fracasso", "condenada", "toxica", "doentia", "abusiva", "manipuladora",
-          "controladora", "sufocante", "opressora", "falsa", "mentirosa", "hipocrita",
-          "fingida", "interesseira", "egoista", "mesquinha", "calculista", "destrutiva",
-          "autodestrutiva", "venenosa", "corrosiva", "nociva", "prejudicial", "danosa",
-          "traumatizante", "dolorosa", "podre", "suja", "agressiva", "hostil", "arrogante",
-          "soberba", "prepotente", "desdenhosa", "deboche", "ironica", "cinica",
-          "sarcastica", "amarga", "ressentida", "rancorosa", "lixo", "trash", "bosta",
-          "merda", "porcaria", "tranqueira", "cacareco", "furada", "cilada", "roubada",
-          "fiasco", "fracasso", "decepcao", "frustracao", "piada", "palhacada", "circo",
-          "surto", "loucura", "vergonha", "mico", "patetica", "ridicula",
-          "absurda de ruim", "pessima ideia", "desastre", "catastrofe", "deprimente",
-          "tempestuosa", "turbulenta", "insuportavel", "intragavel", "indigesta",
-          "pesadelo", "castigo", "lastimavel", "lamentavel", "desprezivel", "repulsiva",
-          "nojenta", "asquerosa", "medonha", "monstruosa", "sinistra de ruim",
-          "fracassada", "inutil", "esteril", "improdutiva", "barata", "rato", "mosca",
-          "mosquito", "pernilongo", "pulga", "carrapato", "piolho", "sanguessuga", "urubu",
-          "abutre", "hiena", "lagartixa", "lesma", "centopeia", "lacraia", "escorpiao",
-          "aranha", "cascavel", "jararaca", "pato-bravo", "galo-de-briga",
-          "bode-expiratorio", "vaca-atoleiro", "burro", "mula", "jegue", "anta",
-          "capivara-brava", "jacare-seco", "porco-sujo", "cachorro-vira-lata",
-          "gato-de-rua", "pombo-sujo", "corvo-agourento", "mocho", "bacalhau-seco",
-          "peixe-morto", "bagre-podre", "mingau-quente", "agua-de-salsicha", "cafe-frio",
-          "pao-velho", "arroz-empapado", "feijao-queimado", "leite-azedo", "carne-dura",
-          "ovo-choco", "banana-podre", "limao-azedo", "vinagre", "fel", "veneno", "lodo",
-          "lama", "esgoto", "chorume", "entulho", "sucata", "ferrugem", "poeira",
-          "cinza-fria", "buraco-negro", "beco-escuro", "calle-suja", "ruina", "escombros",
-          "sem grana", "duro", "dura", "liso", "lisa", "falido", "falida", "endividado",
-          "endividada", "sem nocao", "sem juizo", "doido varrido", "maluco", "maluca",
-          "surtado", "surtada", "chilique", "pirraca", "mimimi", "chororo", "choro",
-          "lamentacao", "reclamacao", "insuportavel demais", "intragavel demais",
-          "fora de cogitacao", "nem a pau", "de jeito nenhum", "jamais", "nunca mais",
-          "tanto faz mesmo", "que se dane", "foda-se", "merda nenhuma", "nada ver",
-          "nao faz sentido", "tristeza", "sofrimento", "angustia", "desespero",
-          "desprezo", "desdem", "deboche barato", "ironia barata", "falsidade",
-          "hipocrisia", "mentira", "enganacao", "golpe", "trapaca", "pilantragem",
-          "safadeza", "canalhice", "covardia", "fraqueza", "fuga", "covarde", "arregao",
-          "arregona", "amarelao", "amarelona", "peidao", "peidona", "frouxo", "frouxa",
-          "papel molhado", "castelo de areia", "casa de palha", "navio afundando",
-          "aviao caindo", "trem descarrilhando", "freio quebrado", "pneu furado",
-          "motor fundido", "tela trincada", "arquivo corrompido", "dados perdidos",
-          "erro fatal", "tela azul", "acesso negado", "proibido", "bloqueado", "banido",
-          "excluido", "deletado", "apagado", "abandonado", "largado", "jogado fora",
-          "reciclado", "descartado", "invalido", "falso positivo", "alerta falso",
-          "alarme falso", "fumaca sem fogo", "barulho atoa", "gritaria atoa",
-          "tempestade em copo d'agua", "mar de lama", "ceu de chumbo", "noite escura",
-          "dia cinza", "boleta", "divida", "multa", "intimacao", "cobranca",
-          "fim de linha", "poco sem fundo", "areia movedica", "armadilha", "ratoeira",
-          "arapuca", "emboscada", "furada total", "roubada braba", "perda total",
-          "prejuizo", "rombo", "cratera", "queda livre", "sem paraquedas", "sem volta"
-        ],
-        ["pura", "total", "absoluta", "completa", "bem", "muito", "super", "extrema"],
-        ["de ruim", "de lixo", "de bosta", "de chorar", "de doer", "de matar", "de cair o cu", "sem volta"]
-      );
-
-      return { muitoBoas, boas, medias, ruins, muitoRuins };
+      return null;
     }
+
+    const CONFIG = {
+      muitoBoas: { nome: "MUITO BOA", pontos: 3, classe: "linha-acerto", coracoes: 28, respostas: [
+        "Essa resposta foi de quem sabe valorizar o que tem. +3 pontos.",
+        "Olha a confiança! O terminal quase ficou sem palavras. +3 pontos.",
+        "Registro oficial: bom gosto detectado. +3 pontos.",
+        "Com uma resposta dessas, fica difícil não abrir uma chuva de corações. +3 pontos.",
+        "Você não economizou no carinho, hein? +3 pontos."
+      ]},
+      boas: { nome: "BOA", pontos: 1, classe: "linha-acerto", coracoes: 14, respostas: [
+        "Boa escolha. Tem carinho nessa resposta. +1 ponto.",
+        "O relatório aprovou. Estamos indo bem. +1 ponto.",
+        "Gostei da avaliação; parece que existe uma sintonia por aí. +1 ponto.",
+        "Resposta positiva registrada. Um pontinho para o casal.",
+        "Nada mal. O terminal reconhece uma boa relação quando vê uma."
+      ]},
+      medias: { nome: "NEUTRA", pontos: 0, classe: "linha-neutra", coracoes: 0, respostas: [
+        "Resposta equilibrada. Nem tempestade, nem céu completamente aberto.",
+        "Vou registrar como 'em análise'. Ainda há espaço para boas histórias.",
+        "Interessante... parece que você deixou o terminal pensando.",
+        "Uma resposta cautelosa. O relatório pede mais contexto.",
+        "Nem tudo precisa ser perfeito o tempo todo; anotado."
+      ]},
+      ruins: { nome: "ABAIXO DA MÉDIA", pontos: 0, classe: "linha-bronca", coracoes: 0, respostas: [
+        "Eita... essa avaliação veio meio atravessada. Tem explicação?",
+        "O terminal identificou um pequeno alerta no relatório.",
+        "Essa resposta merece contexto antes de virar conclusão.",
+        "Vou registrar como um ponto de atenção — sem drama por enquanto.",
+        "Aí você complicou a defesa da relação, hein. Explique-se."
+      ]},
+      muitoRuins: { nome: "MUITO RUIM", pontos: 0, classe: "linha-bronca", coracoes: 0, respostas: [
+        "Alerta vermelho no terminal. Espero que isso tenha sido só provocação.",
+        "Essa foi pesada. O relatório recomenda uma conversa sincera.",
+        "O sistema pediu confirmação, mas vou acreditar que você está brincando.",
+        "Registro crítico: essa resposta precisa de uma boa explicação.",
+        "Vou fingir que o terminal interpretou isso errado. Quer tentar de novo?"
+      ]}
+    };
 
     async function main() {
-      print("o que você acha da nossa relação?");
-      print("-------------------------");
-
-      let acertos = 0;
-      const { muitoBoas, boas, medias, ruins, muitoRuins } = construirCategorias5000();
-
-      const broncasRuins = [
-        (r) => `Hm... '${r}'. Meio morno e desanimado, não acha?`,
-        (r) => `Digitou '${r}'? Tá com preguiça de pensar ou só foi no automático?`,
-        (r) => `Anotado: '${r}'. Passou raspando no sem graça.`
-      ];
-
-      const broncasMuitoRuins = [
-        (r) => `Olha só... você digitou '${r}' com essa convicção toda. Corajoso. Ou só sem noção mesmo.`,
-        (r) => `Registrei aqui: '${r}'. Vai ficar salvo no histórico da sua consciência.`,
-        (r) => `Caramba, '${r}'? Bom saber onde exatamente você coloca o nível da conversa antes de eu responder.`,
-        (r) => `Você realmente apertou Enter escrevendo '${r}'. Coragem não te falta, só sobra ousadia.`,
-        (r) => `Anotado: '${r}'. Se quisesse cavar mais fundo, já tinha achado petróleo.`,
-        (r) => `Interessante você escolher '${r}'. Fala mais sobre você do que sobre qualquer outra coisa.`,
-        (r) => `Nossa, '${r}'... parabéns pela sinceridade, pelo menos agora o cenário tá bem claro.`
-      ];
-
+      print("CONEXÃO ESTABELECIDA // TERMINAL 01", "linha-acerto");
+      print("Banco carregado: 10.000 termos e expressões únicas.", "linha-sistema");
+      print("Acentos e pontuação não são obrigatórios. Pode responder com uma palavra ou frase.", "linha-sistema");
+      print("------------------------------------------------------------", "linha-sistema");
+      print("O que você acha da nossa relação?");
+      print("Pode responder com sinceridade... 👀");
+      print("------------------------------------------------------------", "linha-sistema");
+      let pontos = 0;
+      let analisadas = 0;
       while (true) {
-        let resposta = await input("Digite qualquer coisa:");
-        let respostaLimpa = normalizar(resposta);
-
-        if (muitoBoas.includes(respostaLimpa)) {
-          acertos += 3;
-          soltarCoracoes(28);
-          print(`Categoria: MUITO BOA! Você digitou '${resposta}' (+3 acertos).`, "linha-acerto");
-        } else if (boas.includes(respostaLimpa)) {
-          acertos += 1;
-          soltarCoracoes(14);
-          print(`Categoria: BOA! Você digitou '${resposta}' (+1 acerto).`, "linha-acerto");
-        } else if (medias.includes(respostaLimpa)) {
-          print(`Categoria: MÉDIA. Você digitou '${resposta}'... nada demais.`);
-        } else if (ruins.includes(respostaLimpa)) {
-          const frase = broncasRuins[Math.floor(Math.random() * broncasRuins.length)];
-          print(`Categoria: RUIM. ${frase(resposta)}`, "linha-bronca");
-        } else if (muitoRuins.includes(respostaLimpa)) {
-          const frase = broncasMuitoRuins[Math.floor(Math.random() * broncasMuitoRuins.length)];
-          print(`Categoria: MUITO RUIM. ${frase(resposta)}`, "linha-bronca");
+        const resposta = await pedirEntrada("Digite qualquer coisa:");
+        const nivel = localizarCategoria(resposta);
+        analisadas++;
+        if (!nivel) {
+          print("CATEGORIA: FORA DO VOCABULÁRIO", "linha-neutra");
+          print("Essa expressão ainda não está no banco. Gostei da criatividade; tente outra palavra ou uma frase com um adjetivo.", "linha-sistema");
         } else {
-          print(`Categoria: NÃO CADASTRADA. Você digitou '${resposta}'... tente outra coisa.`);
+          const config = CONFIG[nivel];
+          pontos += config.pontos;
+          print(`CATEGORIA: ${config.nome}`, config.classe);
+          print(escolherAleatorio(config.respostas), config.classe);
+          if (config.coracoes) soltarCoracoes(config.coracoes);
         }
-
-        print(`Contador de acertos: ${acertos}`);
-        print("-------------------------");
+        print(`Pontos carinhosos: ${pontos} | Respostas analisadas: ${analisadas}`, "linha-sistema");
+        print("------------------------------------------------------------", "linha-sistema");
       }
     }
 
-    main();
+    main().catch((erro) => {
+      console.error(erro);
+      print("Ocorreu um erro ao carregar o terminal. Atualize a página para tentar novamente.", "linha-bronca");
+    });
   </script>
 
 </body>
