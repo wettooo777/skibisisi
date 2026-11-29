@@ -249,7 +249,6 @@
     const camadaCoracoes = document.getElementById("camada-coracoes");
     const statusVocabulario = document.getElementById("status-vocabulario");
 
-    // Palavras óbvias + memes/gírias de internet em cada categoria
     const SEMENTES = {
       muitoBoas: [
         "perfeita", "maravilhosa", "incrivel", "surreal", "inesquecivel", "magica",
@@ -266,14 +265,14 @@
         "indestrutivel", "sagrada", "transformadora", "braba", "monstra", "sinistra",
         "perfeicao", "paraiso", "destino", "cumplicidade", "cinematografica",
         "enfeiticada", "magistral", "imponente", "exuberante", "estonteante",
-        // Óbvias e memes/internet
         "muito bom", "muito boa", "bom demais", "boa demais", "tudo de bom", "top demais",
         "cinema", "absolute cinema", "cinema puro", "10/10", "nota 10", "zerou o jogo",
         "gabaritou", "slk", "brabo demais", "braba demais", "insano demais", "insana demais",
         "puro suco", "obra prima", "a nata", "outro patamar", "nivel hard de bom",
         "perfeito", "maravilhoso", "sensacional demais", "foda pra caramba", "monstro sagrado",
         "deusa", "perfeita demais", "inacreditavel", "surreal de bom", "surreal de boa",
-        "absurdamente bom", "absurdamente boa", "melhor coisa", "a melhor do mundo"
+        "absurdamente bom", "absurdamente boa", "melhor coisa", "a melhor do mundo",
+        "te amo", "te amo mozao", "amo vc", "amo muito vc", "eu te amo"
       ],
       boas: [
         "linda", "delicia", "promissora", "unica", "intensa", "verdadeira",
@@ -292,7 +291,6 @@
         "abundante", "rica", "valiosa", "preciosa", "rara", "especial", "abencoada",
         "iluminada", "sortuda", "afortunada", "vitoriosa", "triunfante", "inspiradora",
         "motivadora", "libertadora", "curativa", "revigorante",
-        // Óbvias e memes/internet
         "bom", "boa", "legal", "daora", "massa", "show", "fofo", "fofa", "querido",
         "querida", "bonito", "bonita", "maneiro", "maneira", "tmj", "fechado",
         "fechada", "resenha boa", "vibe boa", "respeito", "suave na nave", "de boa",
@@ -316,7 +314,6 @@
         "reservado", "quieta", "quieto", "silenciosa", "silencioso", "timida",
         "timido", "cautelosa", "cauteloso", "observadora", "observador", "seria",
         "serio", "formal", "contida", "contido",
-        // Óbvias e memes/internet
         "mais ou menos", "tanto faz", "sei la", "ok", "okay", "ta bom", "ta ok",
         "meio termo", "50/50", "nem la nem ca", "calma calabreso", "la ele", "ih rapaz",
         "eita", "oxe", "uai", "sei nao", "vamos ver", "quem sabe", "complicado",
@@ -341,7 +338,6 @@
         "falha", "defeituosa", "torta", "desajustada", "descompassada",
         "desencontrada", "solitaria", "desmotivadora", "desanimadora", "triste",
         "melancolica", "sombria", "escura", "cinza",
-        // Óbvias e memes/internet
         "chato", "chata", "sem graca", "sem sal", "frio", "fraco", "tenso",
         "mico", "que vergonha", "passando vergonha", "cringe demais", "paia demais",
         "zoado", "zoada", "nao da", "deixa quieto", "esquece isso", "nada a ver",
@@ -367,7 +363,6 @@
         "surtada", "chilique", "pirraca", "mimimi", "chororo", "choro",
         "lamentacao", "reclamacao", "jamais", "foda-se", "tristeza", "sofrimento",
         "angustia", "desespero",
-        // Óbvias e memes/internet
         "pessimo", "horrivel demais", "terrivel demais", "lixo", "bosta", "merda",
         "porcaria", "tranqueira", "furada", "cilada", "roubada", "fiasco", "fracasso",
         "intankavel", "nao tanko", "intankavel o bostil", "red flag", "bandeira vermelha",
@@ -420,6 +415,12 @@
         .replace(/\s+/g, " ");
     }
 
+    function contarPalavras(texto) {
+      const limpo = normalizar(texto);
+      if (!limpo) return 0;
+      return limpo.split(" ").filter(Boolean).length;
+    }
+
     function print(texto, classeExtra = "") {
       const linha = document.createElement("div");
       linha.className = `linha-print ${classeExtra}`.trim();
@@ -452,7 +453,6 @@
       }
     }
 
-    // Constrói o banco sem lançar erro se o número de sementes mudar
     function construirBanco() {
       const banco = new Map();
       const usados = new Set();
@@ -585,33 +585,33 @@
     const CONFIG = {
       muitoBoas: {
         nome: "MUITO BOA",
-        pontos: 3,
+        pontosBase: 3,
         classe: "linha-acerto",
         coracoes: 28,
         respostas: [
-          "Essa foi de qm sabe valorizar oq tem. +3 pts.",
-          "Olha a confianca! O terminal quase ficou sem palavras. +3 pts.",
-          "Registro ok: bom gosto detectado msm. +3 pts.",
-          "Com uma resposta dessas, n tem como n soltar coracao. +3 pts.",
-          "Vc n economizou no carinho, hein? +3 pts."
+          "Essa foi de qm sabe valorizar oq tem.",
+          "Olha a confianca! O terminal quase ficou sem palavras.",
+          "Registro ok: bom gosto detectado msm.",
+          "Com uma resposta dessas, n tem como n soltar coracao.",
+          "Vc n economizou no carinho, hein?"
         ]
       },
       boas: {
         nome: "BOA",
-        pontos: 1,
+        pontosBase: 1,
         classe: "linha-acerto",
         coracoes: 14,
         respostas: [
-          "Boa escolha. Tem carinho nessa resposta. +1 pt.",
-          "O relatorio aprovou, tamo indo bem. +1 pt.",
-          "Curti a avaliacao; parece q tem sintonia ai. +1 pt.",
-          "Resposta positiva registrada. +1 pt pro casal.",
-          "Nada mal. O terminal reconhece qdo ta bom. +1 pt."
+          "Boa escolha. Tem carinho nessa resposta.",
+          "O relatorio aprovou, tamo indo bem.",
+          "Curti a avaliacao; parece q tem sintonia ai.",
+          "Resposta positiva registrada. Pontinho pro casal.",
+          "Nada mal. O terminal reconhece qdo ta bom."
         ]
       },
       medias: {
         nome: "NEUTRA",
-        pontos: 0,
+        pontosBase: 0,
         classe: "linha-neutra",
         coracoes: 0,
         respostas: [
@@ -624,7 +624,7 @@
       },
       ruins: {
         nome: "ABAIXO DA MÉDIA",
-        pontos: -1,
+        pontosBase: -1,
         classe: "linha-bronca",
         coracoes: 0,
         respostas: [
@@ -637,7 +637,7 @@
       },
       muitoRuins: {
         nome: "MUITO RUIM",
-        pontos: -3,
+        pontosBase: -3,
         classe: "linha-bronca",
         coracoes: 0,
         respostas: [
@@ -652,27 +652,44 @@
 
     async function main() {
       print("TERMINAL: PACA AZEDA", "linha-acerto");
-      print("Acentos e pontuacao n sao obrigatorios. Pode mandar palavra ou frase.", "linha-sistema");
+      print("Acentos e pontuacao n sao obrigatorios. Mais palavras = +pts nas boas/muito boas.", "linha-sistema");
       print("------------------------------------------------------------", "linha-sistema");
       print("Oq vc acha da nossa relacao?");
       print("Pode mandar a real... la ele");
       print("------------------------------------------------------------", "linha-sistema");
+
       let pontos = 0;
       let analisadas = 0;
+
       while (true) {
         const resposta = await pedirEntrada("Digite qualquer coisa:");
+        const qtdPalavras = contarPalavras(resposta);
         const nivel = localizarCategoria(resposta);
         analisadas++;
+
         if (!nivel) {
           print("CATEGORIA: FORA DO VOCABULARIO", "linha-neutra");
           print("Essa ainda n ta no banco; tenta outra palavra ou frase.", "linha-sistema");
         } else {
           const config = CONFIG[nivel];
-          pontos += config.pontos;
-          print(`CATEGORIA: ${config.nome}`, config.classe);
-          print(escolherAleatorio(config.respostas), config.classe);
-          if (config.coracoes) soltarCoracoes(config.coracoes);
+          let ganho = config.pontosBase;
+
+          // Bônus por quantidade de palavras apenas nas categorias positivas
+          if (nivel === "muitoBoas" || nivel === "boas") {
+            const bonusPalavras = qtdPalavras;
+            ganho += bonusPalavras;
+            pontos += ganho;
+            print(`CATEGORIA: ${config.nome} (${qtdPalavras} palavra(s), +${bonusPalavras} pts extra)`, config.classe);
+            print(`${escolherAleatorio(config.respostas)} (+${ganho} pts)`, config.classe);
+            soltarCoracoes(Math.min(60, config.coracoes + (qtdPalavras - 1) * 4));
+          } else {
+            pontos += ganho;
+            const sinal = ganho > 0 ? `+${ganho}` : `${ganho}`;
+            print(`CATEGORIA: ${config.nome} (${qtdPalavras} palavra(s))`, config.classe);
+            print(`${escolherAleatorio(config.respostas)} (${sinal} pts)`, config.classe);
+          }
         }
+
         print(`Pontos carinhosos: ${pontos} | Respostas analisadas: ${analisadas}`, "linha-sistema");
         print("------------------------------------------------------------", "linha-sistema");
       }
